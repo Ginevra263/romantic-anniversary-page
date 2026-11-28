@@ -6,8 +6,9 @@ import { CuteIcon, HeartIcon, SparkleIcon, StarIcon, GiftIcon, type CuteIconName
 import FloatingHearts from "@/components/FloatingHearts";
 import MemoryGame from "@/components/MemoryGame";
 import DartsGame from "@/components/DartsGame";
+import PiuMenoGame from "@/components/PiuMenoGame";
 
-type GameType = "menu" | "memory" | "darts";
+type GameType = "menu" | "memory" | "darts" | "piumeno";
 
 interface GameInfo {
     id: string;
@@ -19,7 +20,12 @@ interface GameInfo {
 }
 
 const Games = () => {
-    const [activeGame, setActiveGame] = useState<GameType>("menu");
+    const [activeGame, setActiveGameState] = useState<GameType>("menu");
+
+    const setActiveGame = (game: GameType) => {
+        setActiveGameState(game);
+        window.scrollTo({ top: 0 });
+    };
 
     const games: GameInfo[] = [
         {
@@ -37,6 +43,14 @@ const Games = () => {
             icon: "heartFace",
             gradient: "from-pink-400 to-rose-400",
             component: "darts"
+        },
+        {
+            id: "piumeno",
+            title: "Più, Meno o Indifferente?",
+            description: "Un telefono, voti segreti: quanto conosci i gusti del tuo amore?",
+            icon: "twoHearts",
+            gradient: "from-rose-400 to-fuchsia-400",
+            component: "piumeno"
         }
     ];
 
@@ -46,6 +60,10 @@ const Games = () => {
 
     if (activeGame === "darts") {
         return <DartsGame onBack={() => setActiveGame("menu")} />;
+    }
+
+    if (activeGame === "piumeno") {
+        return <PiuMenoGame onBack={() => setActiveGame("menu")} />;
     }
 
     return (
@@ -70,7 +88,7 @@ const Games = () => {
                 </div>
 
                 {/* Games Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                     {games.map((game, index) => (
                         <Card
                             key={game.id}

@@ -210,3 +210,66 @@ All colors MUST be HSL.
     animation-delay: 1.5s;
   }
 }
+
+/* Tema originale (Ginevra): solo pagine "/" e "/anniversary". Il resto del sito usa il tema globale. */
+@layer base {
+  .theme-ginevra,
+  .theme-ginevra-vars {
+    --background: 60 100% 97%;
+    --foreground: 205 18% 26%;
+    --card: 60 100% 97%;
+    --card-foreground: 205 18% 26%;
+    --popover: 60 100% 97%;
+    --popover-foreground: 205 18% 26%;
+    --primary: 345 100% 25%;
+    --primary-foreground: 60 100% 97%;
+    --accent: 0 100% 45%;
+    --accent-foreground: 60 100% 97%;
+    --secondary: 60 40% 95%;
+    --secondary-foreground: 345 100% 25%;
+    --muted: 60 20% 92%;
+    --muted-foreground: 205 10% 45%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 60 100% 97%;
+    --border: 345 30% 85%;
+    --input: 345 20% 90%;
+    --ring: 345 100% 25%;
+    --radius: 0.5rem;
+    --romantic-gradient: linear-gradient(135deg, hsl(345, 100%, 25%) 0%, hsl(0, 100%, 45%) 100%);
+    --elegant-shadow: 0 10px 40px -10px hsl(345 100% 25% / 0.2);
+    --soft-shadow: 0 4px 20px -4px hsl(345 100% 25% / 0.1);
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Sul body (via useEffect in Welcome/Index) cosi i portali Radix e i toast ereditano le variabili. */
+  body.theme-ginevra-vars {
+    background-image: none;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .theme-ginevra {
+    @apply min-h-screen bg-background text-foreground;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .theme-ginevra h1,
+  .theme-ginevra h2,
+  .theme-ginevra h3,
+  .theme-ginevra h4,
+  .theme-ginevra h5,
+  .theme-ginevra h6 {
+    font-family: 'Playfair Display', serif;
+    color: hsl(var(--primary));
+  }
+}
+
+@layer utilities {
+  .theme-ginevra .font-sans {
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* Animazione originale: solo fade/slide, senza "forwards" */
+  .theme-ginevra .animate-fade-in {
+    animation: fade-in 0.6s ease-out;
+  }
+}

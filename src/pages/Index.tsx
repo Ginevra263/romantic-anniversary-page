@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import HeroSection from "@/components/HeroSection";
 import TimelineSection from "@/components/TimelineSection";
 import MemoryGameSection from "@/components/MemoryGameSection";
@@ -6,13 +7,16 @@ import SurpriseSection from "@/components/SurpriseSection";
 import ClosingSection from "@/components/ClosingSection";
 
 import AppBar from "@/components/AppBar";
-import FloatingHearts from "@/components/FloatingHearts";
 
 const Index = () => {
+  useEffect(() => {
+    document.body.classList.add("theme-ginevra-vars");
+    return () => document.body.classList.remove("theme-ginevra-vars");
+  }, []);
+
   return (
-    <div className="min-h-screen">
+    <div className="theme-ginevra min-h-screen">
       <AppBar />
-      <FloatingHearts />
       <HeroSection />
       <TimelineSection />
       <MemoryGameSection />

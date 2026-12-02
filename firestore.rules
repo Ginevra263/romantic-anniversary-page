@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// Coupon d'amore tra Andrea e Ginevra.
+// Solo due account (registrazione dal client disattivata in Firebase Auth):
+// chiunque altro, autenticato o no, non legge e non scrive nulla.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // "andrea" | "ginevra" | "" (nessun accesso)
+    function me() {
+      let email = request.auth == null ? '' : request.auth.token.get('email', '');
+      let verified = request.auth != null && request.auth.token.get('email_verified', false) == true;
+      return !verified ? ''
+        : email == 'andrea@romantic-anniversary.app' ? 'andrea'
+        : email == 'ginevra@romantic-anniversary.app' ? 'ginevra'
+        : '';
+    }
+
+    function isMember() {
+      return me() != '';
+    }
+
+    function partnerOf(who) {
+      return who == 'andrea' ? 'ginevra' : 'andrea';
+    }
+
+    function isText(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function couponKeys() {
+      return ['from', 'to', 'title', 'description', 'emoji', 'theme', 'createdAt',
+              'status', 'redeemedAt', 'seenAt', 'redeemNote', 'custom'];
+    }
+
+    function isValidNewCoupon(d) {
+      return d.keys().hasAll(couponKeys())
+        && d.keys().hasOnly(couponKeys())
+        && d.from == me()
+        && d.to == partnerOf(me())
+        && isText(d.title, 1, 80) && d.title.trim().size() > 0
+        && isText(d.description, 0, 280)
+        && isText(d.emoji, 1, 16)
+        && isText(d.theme, 1, 24)
+        && d.createdAt == request.time
+        && d.status == 'active'
+        && d.redeemedAt == null
+        && d.seenAt == null
+        && d.redeemNote == null
+        && d.custom is bool;
+    }
+
+    // Il destinatario puo: segnare il coupon come visto (una volta sola)
+    // e riscattarlo (active -> redeemed, con eventuale nota). Nient'altro.
+    function isValidRecipientUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      let redeeming = before.status == 'active' && after.status == 'redeemed';
+      return changed.hasOnly(['status', 'redeemedAt', 'seenAt', 'redeemNote'])
+        && (!changed.hasAny(['seenAt'])
+            || (before.seenAt == null && after.seenAt == request.time))
+        && (!changed.hasAny(['status', 'redeemedAt'])
+            || (redeeming && after.redeemedAt == request.time))
+        && (!changed.hasAny(['redeemNote'])
+            || (redeeming && (after.redeemNote == null || isText(after.redeemNote, 0, 200))));
+    }
+
+    match /coupons/{couponId} {
+      allow read: if isMember();
+      allow create: if isMember() && isValidNewCoupon(request.resource.data);
+      allow update: if isMember()
+        && resource.data.to == me()
+        && isValidRecipientUpdate();
+      allow delete: if isMember()
+        && resource.data.from == me()
+        && resource.data.status == 'active';
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -8,6 +8,8 @@ import Index from "./pages/Index";
 import Games from "./pages/Games";
 import Gallery from "./pages/Gallery";
 import NotFound from "./pages/NotFound";
+import { AuthProvider } from "./features/auth/AuthProvider";
+import { RequireAuth } from "./features/auth/RequireAuth";
 
 const queryClient = new QueryClient();
 
@@ -19,16 +21,21 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter basename={basename}>
-        <Routes>
-          <Route path="/" element={<Welcome />} />
-          <Route path="/anniversary" element={<Index />} />
-          <Route path="/games" element={<Games />} />
-          <Route path="/gallery" element={<Gallery />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter basename={basename}>
+          {/* Tutte le route sono protette: senza login si vede solo la schermata di accesso. */}
+          <RequireAuth>
+            <Routes>
+              <Route path="/" element={<Welcome />} />
+              <Route path="/anniversary" element={<Index />} />
+              <Route path="/games" element={<Games />} />
+              <Route path="/gallery" element={<Gallery />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </RequireAuth>
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

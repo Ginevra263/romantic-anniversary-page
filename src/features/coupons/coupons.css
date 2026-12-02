@@ -1,0 +1,174 @@
+/* Biglietto coupon: corpo + matrice staccabile lungo la perforazione.
+   Ispirato a "Ticket Card" di 21st.dev (stub che si allenta al passaggio e si strappa al click). */
+
+.cp {
+  --cp-notch: 11px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 9.5rem;
+  filter: drop-shadow(0 10px 18px rgb(236 72 153 / 0.16)) drop-shadow(0 2px 4px rgb(190 24 93 / 0.08));
+}
+
+.cp__main,
+.cp__stub {
+  position: relative;
+  /* Tacche semicircolari sui due lati della perforazione. */
+  -webkit-mask: var(--cp-mask);
+  mask: var(--cp-mask);
+}
+
+.cp__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 1.5rem 0 0 1.5rem;
+  --cp-mask:
+    radial-gradient(circle var(--cp-notch) at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--cp-notch) at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.cp__stub {
+  flex: 0 0 5.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 0 1.5rem 1.5rem 0;
+  text-align: center;
+  transform-origin: 0 50%;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cp-mask:
+    radial-gradient(circle var(--cp-notch) at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--cp-notch) at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+/* Perforazione: puntini verticali tra corpo e matrice. */
+.cp__stub::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--cp-notch) + 4px);
+  bottom: calc(var(--cp-notch) + 4px);
+  left: -1px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, rgb(244 114 182 / 0.75) 0 5px, transparent 5px 10px);
+}
+
+.cp__stub-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Matrice riscattabile: si allenta al passaggio e al focus. */
+button.cp__stub {
+  cursor: pointer;
+}
+button.cp__stub:focus-visible {
+  outline: 3px solid rgb(236 72 153);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button.cp__stub:hover {
+    transform: rotate(4deg) translateX(3px);
+  }
+}
+button.cp__stub:focus-visible {
+  transform: rotate(4deg) translateX(3px);
+}
+
+.cp__hint {
+  animation: cp-nudge 2.4s ease-in-out infinite;
+}
+
+/* Riscattato: la matrice resta staccata e un po' sbiadita. */
+.cp--redeemed .cp__stub {
+  transform: rotate(5deg) translate(8px, 4px);
+  opacity: 0.8;
+}
+.cp--redeemed .cp__main {
+  filter: saturate(0.7);
+}
+
+/* Strappo appena fatto: parte dal biglietto intero e arriva alla posa da riscattato.
+   La durata totale (--cp-tear-ms) la imposta CouponTicket da TEAR_MS in model.ts.
+   I primi 150ms sono l'attesa che il dialog di conferma si chiuda. */
+.cp {
+  --cp-tear-delay: 150ms;
+}
+.cp--tearing .cp__stub {
+  animation: cp-tear calc(var(--cp-tear-ms) - var(--cp-tear-delay)) var(--cp-tear-delay) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cp--tearing .cp__main {
+  animation: cp-settle calc(var(--cp-tear-ms) - var(--cp-tear-delay)) var(--cp-tear-delay) ease-out both;
+}
+
+.cp__stamp {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  translate: 0 -50%;
+  rotate: -14deg;
+  padding: 0.15rem 0.6rem;
+  border: 3px double currentColor;
+  border-radius: 0.5rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* Il timbro arriva nella seconda meta dello strappo. */
+.cp--tearing .cp__stamp {
+  animation: cp-stamp calc(var(--cp-tear-ms) / 2) calc(var(--cp-tear-ms) / 2) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cp__new {
+  animation: cp-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes cp-tear {
+  0% { transform: none; opacity: 1; }
+  35% { transform: rotate(9deg) translate(14px, -6px); opacity: 1; }
+  60% { transform: rotate(3deg) translate(10px, 6px); }
+  100% { transform: rotate(5deg) translate(8px, 4px); opacity: 0.8; }
+}
+
+@keyframes cp-settle {
+  0% { transform: none; }
+  30% { transform: translateX(-4px) rotate(-0.6deg); }
+  100% { transform: none; }
+}
+
+@keyframes cp-stamp {
+  0% { opacity: 0; scale: 1.8; }
+  100% { opacity: 0.55; scale: 1; }
+}
+
+@keyframes cp-pop {
+  0% { opacity: 0; scale: 0.4; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes cp-nudge {
+  0%, 70%, 100% { transform: none; }
+  80% { transform: translate(2px, -2px); }
+  90% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp__stub,
+  .cp--tearing .cp__stub,
+  .cp--tearing .cp__main,
+  .cp--tearing .cp__stamp,
+  .cp__new,
+  .cp__hint {
+    animation: none !important;
+    transition: none !important;
+  }
+}

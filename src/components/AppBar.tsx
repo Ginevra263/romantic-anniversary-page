@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Gamepad2, Home, Camera, Menu, X } from "lucide-react";
+import { toast } from "sonner";
+import { Gamepad2, Home, Camera, Menu, X, LogOut } from "lucide-react";
 import { HeartIcon } from "@/components/CuteIcons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/auth-context";
+import { ProfileAvatar } from "@/features/auth/ProfileAvatar";
+import { ProfileMenu } from "@/features/auth/ProfileMenu";
+import { profileLook } from "@/features/auth/profile-look";
 
 const AppBar = () => {
     const location = useLocation();
+    const { person, signOut } = useAuth();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const isActive = (path: string) => location.pathname === path;
@@ -58,6 +64,7 @@ const AppBar = () => {
                                     </Link>
                                 );
                             })}
+                            <ProfileMenu />
                         </div>
 
                         {/* Mobile Burger Menu Button */}
@@ -137,7 +144,27 @@ const AppBar = () => {
                     </div>
 
                     {/* Sidebar Footer */}
-                    <div className="p-4 border-t border-border">
+                    <div className="p-4 border-t border-border space-y-4">
+                        <div className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-2 pl-3">
+                            <ProfileAvatar person={person} className="h-10 w-10 text-xl" />
+                            <span className="flex-1 font-cute text-base text-foreground/80">
+                                {profileLook(person).name}
+                            </span>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                    closeMobileMenu();
+                                    signOut().catch(() =>
+                                        toast.error("Ops amore, non riesco a farti uscire. Riprova tra un attimo 💕"),
+                                    );
+                                }}
+                                className="rounded-full text-primary hover:bg-primary/10"
+                            >
+                                <LogOut className="w-4 h-4 mr-1" aria-hidden="true" />
+                                Esci
+                            </Button>
+                        </div>
                         <div className="text-center">
                             <p className="text-sm text-muted-foreground">Fatto con</p>
                             <div className="flex items-center justify-center gap-1 mt-1">

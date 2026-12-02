@@ -7,8 +7,9 @@ import FloatingHearts from "@/components/FloatingHearts";
 import MemoryGame from "@/components/MemoryGame";
 import DartsGame from "@/components/DartsGame";
 import PiuMenoGame from "@/components/PiuMenoGame";
+import CouponsGame from "@/features/coupons/CouponsGame";
 
-type GameType = "menu" | "memory" | "darts" | "piumeno";
+type GameType = "menu" | "memory" | "darts" | "piumeno" | "coupons";
 
 interface GameInfo {
     id: string;
@@ -51,6 +52,14 @@ const Games = () => {
             icon: "twoHearts",
             gradient: "from-rose-400 to-fuchsia-400",
             component: "piumeno"
+        },
+        {
+            id: "coupons",
+            title: "Coupon d'amore",
+            description: "Regala promesse dolci e strappa i coupon che ricevi quando vuoi riscattarli.",
+            icon: "gift",
+            gradient: "from-pink-300 to-rose-400",
+            component: "coupons"
         }
     ];
 
@@ -64,6 +73,10 @@ const Games = () => {
 
     if (activeGame === "piumeno") {
         return <PiuMenoGame onBack={() => setActiveGame("menu")} />;
+    }
+
+    if (activeGame === "coupons") {
+        return <CouponsGame onBack={() => setActiveGame("menu")} />;
     }
 
     return (

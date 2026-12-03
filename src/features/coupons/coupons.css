@@ -28,7 +28,7 @@
 }
 
 .cp__stub {
-  flex: 0 0 5.75rem;
+  flex: 0 0 4.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -42,6 +42,13 @@
   --cp-mask:
     radial-gradient(circle var(--cp-notch) at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle var(--cp-notch) at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+/* Da 640px in su la matrice ha piu respiro; sotto lascia spazio al testo (375px). */
+@media (min-width: 640px) {
+  .cp__stub {
+    flex-basis: 5.75rem;
+  }
 }
 
 /* Perforazione: puntini verticali tra corpo e matrice. */
@@ -128,8 +135,40 @@ button.cp__stub:focus-visible {
   animation: cp-stamp calc(var(--cp-tear-ms) / 2) calc(var(--cp-tear-ms) / 2) cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+/* Riga "Da/Per ... · 3 dic": il puntino vive nello spazio tra le due parti (gap-x-2). Quando la
+   data va a capo il puntino finisce a sinistra del bordo e il clip lo nasconde: mai "· 3 DIC". */
+.cp__meta {
+  overflow-x: clip;
+}
+.cp__meta-sep {
+  position: relative;
+}
+.cp__meta-sep::before {
+  content: "·";
+  content: "·" / "";
+  position: absolute;
+  right: 100%;
+  width: 0.5rem;
+  text-align: center;
+  letter-spacing: 0;
+}
+
 .cp__new {
   animation: cp-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Bagliore temporaneo: biglietto appena regalato o appena arrivato. */
+.cp--glow {
+  animation: cp-glow 1.2s ease-in-out 2;
+}
+
+@keyframes cp-glow {
+  0%, 100% {
+    filter: drop-shadow(0 10px 18px rgb(236 72 153 / 0.16)) drop-shadow(0 2px 4px rgb(190 24 93 / 0.08));
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgb(244 63 94 / 0.55)) drop-shadow(0 0 6px rgb(236 72 153 / 0.6));
+  }
 }
 
 @keyframes cp-tear {
@@ -167,8 +206,13 @@ button.cp__stub:focus-visible {
   .cp--tearing .cp__main,
   .cp--tearing .cp__stamp,
   .cp__new,
-  .cp__hint {
+  .cp__hint,
+  .cp--glow {
     animation: none !important;
     transition: none !important;
+  }
+  /* Senza movimento il bagliore resta fermo, cosi il biglietto nuovo si riconosce lo stesso. */
+  .cp--glow {
+    filter: drop-shadow(0 0 14px rgb(244 63 94 / 0.45));
   }
 }

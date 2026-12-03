@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import AppBar from "@/components/AppBar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,9 @@ import MemoryGame from "@/components/MemoryGame";
 import DartsGame from "@/components/DartsGame";
 import PiuMenoGame from "@/components/PiuMenoGame";
 import CouponsGame from "@/features/coupons/CouponsGame";
+import { useUnseenCount } from "@/features/coupons/api";
+import { preloadLottie } from "@/features/coupons/fx/lottie";
+import { useAuth } from "@/features/auth/auth-context";
 
 type GameType = "menu" | "memory" | "darts" | "piumeno" | "coupons";
 
@@ -22,6 +26,14 @@ interface GameInfo {
 
 const Games = () => {
     const [activeGame, setActiveGameState] = useState<GameType>("menu");
+    const { person: me } = useAuth();
+    const unseenCoupons = useUnseenCount(me);
+    const hasUnseen = unseenCoupons > 0;
+    // C'e un regalo in arrivo: il pacco animato si scarica adesso, cosi quando si apre la sezione
+    // non si vede prima l'emoji di riserva e poi il cambio con l'animazione.
+    useEffect(() => {
+        if (hasUnseen) preloadLottie(["gift-box-open", "heart-confetti"]);
+    }, [hasUnseen]);
 
     const setActiveGame = (game: GameType) => {
         setActiveGameState(game);
@@ -143,6 +155,8 @@ const Games = () => {
                                 </div>
                             </div>
 
+                            {game.component === "coupons" && <UnseenBadge count={unseenCoupons} />}
+
                             {/* Decorative corner hearts */}
                             <div className="absolute top-4 right-4 opacity-20 group-hover:opacity-40 transition-opacity">
                                 <HeartIcon className="w-7 h-7" />
@@ -169,5 +183,28 @@ const Games = () => {
         </div>
     );
 };
+
+/** Pallino che pulsa con il numero dei coupon ricevuti e non ancora visti. */
+const UnseenBadge = ({ count }: { count: number }) => (
+    <AnimatePresence>
+        {count > 0 && (
+            <motion.span
+                key="badge"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                className="absolute right-4 top-4 z-10 flex h-8 min-w-8 items-center justify-center"
+                role="status"
+                aria-label={count === 1 ? "1 coupon nuovo per te" : `${count} coupon nuovi per te`}
+            >
+                <span className="absolute inset-0 rounded-full bg-rose-400 opacity-75 motion-safe:animate-ping" aria-hidden="true" />
+                <span className="relative flex h-8 min-w-8 items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-rose-600 px-2 font-cute text-sm font-bold text-white shadow-lg shadow-rose-300/60 ring-2 ring-white">
+                    {count > 9 ? "9+" : count}
+                </span>
+            </motion.span>
+        )}
+    </AnimatePresence>
+);
 
 export default Games;

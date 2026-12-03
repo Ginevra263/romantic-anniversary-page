@@ -84,10 +84,10 @@ export const PRESETS: readonly Omit<CouponDraft, "custom">[] = [
   { emoji: "🚗", theme: "sky", title: "Gita fuori porta a sorpresa", description: "Tu prepari solo lo zaino, al resto penso io. Destinazione segreta fino all'ultimo." },
   { emoji: "☕", theme: "sunset", title: "Colazione fuori", description: "Bar a tua scelta, cornetto e cappuccino offerti, chiacchiere senza guardare l'ora." },
   { emoji: "🍦", theme: "gold", title: "Ti porto il gelato", description: "Gusti a tua scelta, consegna a domicilio, valido anche alle undici di sera." },
-  { emoji: "🎧", theme: "sky", title: "Una playlist fatta per te", description: "Canzoni scelte una per una, e per ognuna ti racconto perche c'e." },
-  { emoji: "✅", theme: "mint", title: "Un si a qualsiasi cosa", description: "Una richiesta, nessuna obiezione. Entro limiti ragionevoli: niente cuccioli di tigre." },
+  { emoji: "🎧", theme: "sky", title: "Una playlist fatta per te", description: "Canzoni scelte una per una, e per ognuna ti racconto perché c'è." },
+  { emoji: "✅", theme: "mint", title: "Un sì a qualsiasi cosa", description: "Una richiesta, nessuna obiezione. Entro limiti ragionevoli: niente cuccioli di tigre." },
   { emoji: "💌", theme: "rose", title: "Lettera scritta a mano", description: "Carta vera, penna vera e tutte le cose che non ti dico abbastanza." },
-  { emoji: "🌅", theme: "sunset", title: "Passeggiata al tramonto", description: "Mano nella mano, telefono in tasca, finche il cielo non diventa rosa." },
+  { emoji: "🌅", theme: "sunset", title: "Passeggiata al tramonto", description: "Mano nella mano, telefono in tasca, finché il cielo non diventa rosa." },
 ];
 
 export const isTitleValid = (title: string) => title.trim().length > 0 && title.trim().length <= LIMITS.title;

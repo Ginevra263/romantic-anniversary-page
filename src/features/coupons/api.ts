@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -8,6 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
   type DocumentData,
@@ -81,14 +81,21 @@ export const useCoupons = (field: "from" | "to", person: Person | null): CouponL
   return state;
 };
 
-/**
- * La promessa si risolve solo quando il server conferma (offline puo restare in attesa a lungo):
- * la scrittura locale e immediata, quindi la UI non deve aspettarla.
- */
-export const createCoupon = (me: Person, draft: CouponDraft) => {
+export interface CreatedCoupon {
+  /** Id assegnato subito in locale: serve a ritrovare il biglietto nella lista prima della conferma. */
+  id: string;
+  /**
+   * Si risolve solo quando il server conferma (offline puo restare in attesa a lungo):
+   * la scrittura locale e immediata, quindi la UI non deve aspettarla.
+   */
+  pending: Promise<void>;
+}
+
+export const createCoupon = (me: Person, draft: CouponDraft): CreatedCoupon => {
   const title = draft.title.trim();
   if (!title) throw new Error("empty-title");
-  return addDoc(coupons, {
+  const ref = doc(coupons);
+  const pending = setDoc(ref, {
     from: me,
     to: otherPerson(me),
     title: title.slice(0, LIMITS.title),
@@ -102,6 +109,7 @@ export const createCoupon = (me: Person, draft: CouponDraft) => {
     redeemNote: null,
     custom: draft.custom,
   });
+  return { id: ref.id, pending };
 };
 
 /** Il destinatario lo segna come visto: le regole lo permettono una volta sola. */
@@ -124,3 +132,28 @@ export const redeemCoupon = (id: string, note: string) => {
 
 /** Chi l'ha regalato puo ritirarlo finche non e stato riscattato. */
 export const deleteCoupon = (id: string) => deleteDoc(doc(coupons, id));
+
+/**
+ * Quanti coupon ricevuti la persona non ha ancora visto, in tempo reale. Query leggera
+ * (solo uguaglianze, nessun indice composito) per il badge nella pagina dei giochi.
+ */
+export const useUnseenCount = (person: Person | null): number => {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (!person) {
+      setCount(0);
+      return;
+    }
+    const q = query(coupons, where("to", "==", person), where("seenAt", "==", null));
+    return onSnapshot(
+      q,
+      // Solo quelli ancora da usare (filtro qui: un where su status vorrebbe un indice composito).
+      (snap) => setCount(snap.docs.filter((d) => d.get("status") === "active").length),
+      // Il badge e un di piu: se la query non va, semplicemente non compare.
+      () => setCount(0),
+    );
+  }, [person]);
+
+  return count;
+};

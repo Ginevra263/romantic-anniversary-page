@@ -7,6 +7,7 @@ import Welcome from "./pages/Welcome";
 import Index from "./pages/Index";
 import Games from "./pages/Games";
 import Gallery from "./pages/Gallery";
+import Ricorda from "./pages/Ricorda";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { RequireAuth } from "./features/auth/RequireAuth";
@@ -30,6 +31,7 @@ const App = () => (
               <Route path="/anniversary" element={<Index />} />
               <Route path="/games" element={<Games />} />
               <Route path="/gallery" element={<Gallery />} />
+              <Route path="/ricorda" element={<Ricorda />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

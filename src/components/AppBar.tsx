@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { toast } from "sonner";
-import { Gamepad2, Home, Camera, Menu, X, LogOut } from "lucide-react";
+import { Gamepad2, Home, Camera, Menu, X, LogOut, Bookmark, PenLine } from "lucide-react";
 import { HeartIcon } from "@/components/CuteIcons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,12 @@ import { useAuth } from "@/features/auth/auth-context";
 import { ProfileAvatar } from "@/features/auth/ProfileAvatar";
 import { ProfileMenu } from "@/features/auth/ProfileMenu";
 import { profileLook } from "@/features/auth/profile-look";
+import { useUnseenRicordaCount } from "@/features/ricorda/api";
 
 const AppBar = () => {
     const location = useLocation();
     const { person, signOut } = useAuth();
+    const unseenRicorda = useUnseenRicordaCount(person);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const isActive = (path: string) => location.pathname === path;
@@ -26,9 +28,12 @@ const AppBar = () => {
     };
 
     const navItems = [
-        { path: "/anniversary", icon: Home, label: "Home" },
-        { path: "/games", icon: Gamepad2, label: "Giochi" },
-        { path: "/gallery", icon: Camera, label: "Galleria" },
+        { path: "/anniversary", icon: Home, label: "Home", badge: 0 },
+        { path: "/games", icon: Gamepad2, label: "Giochi", badge: 0 },
+        { path: "/gallery", icon: Camera, label: "Galleria", badge: 0 },
+        ...(person === "andrea"
+            ? [{ path: "/ricorda", icon: Bookmark, label: "Ricorda", badge: unseenRicorda }]
+            : []),
     ];
 
     return (
@@ -61,6 +66,18 @@ const AppBar = () => {
                                     >
                                         <Icon className="w-4 h-4" />
                                         <span className="font-medium">{item.label}</span>
+                                        {item.badge > 0 && (
+                                            <span
+                                                className={cn(
+                                                    "rounded-full px-1.5 py-0.5 text-[0.65rem] font-bold leading-none",
+                                                    isActive(item.path)
+                                                        ? "bg-white text-rose-600"
+                                                        : "bg-rose-500 text-white",
+                                                )}
+                                            >
+                                                {item.badge > 9 ? "9+" : item.badge}
+                                            </span>
+                                        )}
                                     </Link>
                                 );
                             })}
@@ -71,13 +88,19 @@ const AppBar = () => {
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="md:hidden text-primary hover:bg-primary/10"
+                            className="relative md:hidden text-primary hover:bg-primary/10"
                             onClick={toggleMobileMenu}
                         >
                             {isMobileMenuOpen ? (
                                 <X className="w-6 h-6" />
                             ) : (
                                 <Menu className="w-6 h-6" />
+                            )}
+                            {person === "andrea" && unseenRicorda > 0 && !isMobileMenuOpen && (
+                                <span
+                                    className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-background"
+                                    aria-label={`${unseenRicorda} nuove card Ricorda`}
+                                />
                             )}
                         </Button>
                     </div>
@@ -136,7 +159,19 @@ const AppBar = () => {
                                         )}
                                     >
                                         <Icon className="w-5 h-5" />
-                                        <span className="font-medium text-lg">{item.label}</span>
+                                        <span className="flex-1 font-medium text-lg">{item.label}</span>
+                                        {item.badge > 0 && (
+                                            <span
+                                                className={cn(
+                                                    "rounded-full px-2 py-0.5 text-xs font-bold leading-none",
+                                                    isActive(item.path)
+                                                        ? "bg-white text-rose-600"
+                                                        : "bg-rose-500 text-white",
+                                                )}
+                                            >
+                                                {item.badge > 9 ? "9+" : item.badge}
+                                            </span>
+                                        )}
                                     </Link>
                                 );
                             })}
@@ -145,6 +180,21 @@ const AppBar = () => {
 
                     {/* Sidebar Footer */}
                     <div className="p-4 border-t border-border space-y-4">
+                        {person === "ginevra" && (
+                            <Link
+                                to="/ricorda"
+                                onClick={closeMobileMenu}
+                                className={cn(
+                                    "flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors",
+                                    isActive("/ricorda")
+                                        ? "bg-primary text-primary-foreground shadow-sm"
+                                        : "bg-rose-50 text-rose-600 hover:bg-rose-100",
+                                )}
+                            >
+                                <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>Card Ricorda per Andrea</span>
+                            </Link>
+                        )}
                         <div className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-2 pl-3">
                             <ProfileAvatar person={person} className="h-10 w-10 text-xl" />
                             <span className="flex-1 font-cute text-base text-foreground/80">

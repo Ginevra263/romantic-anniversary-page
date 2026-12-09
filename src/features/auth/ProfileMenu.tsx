@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { LogOut, PenLine } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import { profileLook } from "./profile-look";
 /** Menu profilo discreto per l'AppBar: avatar + nome, con "Esci". */
 export const ProfileMenu = () => {
   const { person, signOut } = useAuth();
+  const navigate = useNavigate();
   const { name } = profileLook(person);
 
   return (
@@ -29,9 +31,21 @@ export const ProfileMenu = () => {
           <span className="font-cute text-sm text-foreground/80">{name}</span>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48 rounded-2xl">
+      <DropdownMenuContent align="end" className="w-56 rounded-2xl">
         <DropdownMenuLabel className="font-cute font-normal">Ciao {name} 💕</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {person === "ginevra" && (
+          <>
+            <DropdownMenuItem
+              onSelect={() => navigate("/ricorda")}
+              className="cursor-pointer gap-2 rounded-xl text-rose-600 focus:text-rose-700"
+            >
+              <PenLine className="h-4 w-4" aria-hidden="true" />
+              Card Ricorda per Andrea
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem onSelect={() =>
             signOut().catch(() => toast.error("Ops amore, non riesco a farti uscire. Riprova tra un attimo 💕"))
           } className="cursor-pointer gap-2 rounded-xl">

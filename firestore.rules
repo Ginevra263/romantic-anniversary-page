@@ -77,6 +77,53 @@ service cloud.firestore {
         && resource.data.status == 'active';
     }
 
+    function ricordaKeys() {
+      return ['from', 'to', 'title', 'description', 'emoji', 'theme', 'createdAt', 'seenAt'];
+    }
+
+    function isValidNewRicorda(d) {
+      return d.keys().hasAll(ricordaKeys())
+        && d.keys().hasOnly(ricordaKeys())
+        && d.from == 'ginevra'
+        && d.to == 'andrea'
+        && isText(d.title, 1, 80) && d.title.trim().size() > 0
+        && isText(d.description, 0, 500)
+        && isText(d.emoji, 1, 16)
+        && isText(d.theme, 1, 24)
+        && d.createdAt == request.time
+        && d.seenAt == null;
+    }
+
+    // Ginevra puo modificare titolo, testo, emoji e tema delle sue card.
+    function isValidAuthorRicordaUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return changed.hasOnly(['title', 'description', 'emoji', 'theme'])
+        && isText(after.title, 1, 80) && after.title.trim().size() > 0
+        && isText(after.description, 0, 500)
+        && isText(after.emoji, 1, 16)
+        && isText(after.theme, 1, 24);
+    }
+
+    // Andrea puo solo segnare la card come vista (una volta sola).
+    function isValidRecipientRicordaUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changed = after.diff(before).affectedKeys();
+      return changed.hasOnly(['seenAt'])
+        && before.seenAt == null
+        && after.seenAt == request.time;
+    }
+
+    match /ricorda/{cardId} {
+      allow read: if isMember();
+      allow create: if me() == 'ginevra' && isValidNewRicorda(request.resource.data);
+      allow update: if (me() == 'ginevra' && resource.data.from == 'ginevra' && isValidAuthorRicordaUpdate())
+                    || (me() == 'andrea' && resource.data.to == 'andrea' && isValidRecipientRicordaUpdate());
+      allow delete: if me() == 'ginevra' && resource.data.from == 'ginevra';
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
